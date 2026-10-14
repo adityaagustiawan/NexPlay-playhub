@@ -126,7 +126,6 @@ describe("Viewport2D interaction", () => {
   it("selects the node under the click and deselects on empty space", () => {
     const r = createRect("R", 100, 100, 200, 100);
     const u = mount({ ...createScene2D(), objects: [r] });
-    const c = u.canvas();
     // world (100,100) -> screen (16 + 100 + 400, 16 + 100 + 240)
     u.fire(u.canvas(), "pointerDown", point(100, 100));
     expect(u.handlers.onSelect).toHaveBeenCalledWith(r.id);
@@ -142,7 +141,6 @@ describe("Viewport2D interaction", () => {
     const r = createRect("R", 100, 100, 200, 100);
     const scene: Scene2D = { ...createScene2D(), objects: [r], selectedId: r.id, selectedIds: [r.id] };
     const u = mount(scene);
-    const c = u.canvas();
 
     u.fire(u.canvas(), "pointerDown", point(100, 100)); // grab the node centre
     u.fire(u.canvas(), "pointerMove", point(140, 130)); // drag +40, +30
@@ -164,7 +162,6 @@ describe("Viewport2D interaction", () => {
 
   it("pans the view with the middle button", () => {
     const u = mount(createScene2D());
-    const c = u.canvas();
     const before = serializeScene2D(u.live);
     u.fire(u.canvas(), "pointerDown", { ...point(200, 200), button: 1 });
     u.fire(u.canvas(), "pointerMove", point(260, 200));
@@ -178,7 +175,6 @@ describe("Viewport2D interaction", () => {
     const a = createRect("A", 100, 100, 80, 80);
     const b = createRect("B", -100, -100, 80, 80);
     const u = mount({ ...createScene2D(), objects: [a, b] });
-    const c = u.canvas();
     // drag a box that covers only A
     u.fire(u.canvas(), "pointerDown", point(40, 40));
     u.fire(u.canvas(), "pointerMove", point(220, 220));
@@ -188,7 +184,6 @@ describe("Viewport2D interaction", () => {
 
   it("switches tools with Q / W / E / S / R / G", () => {
     const u = mount(createScene2D());
-    const c = u.canvas();
     const keys = ["q", "w", "e", "s", "r", "g"];
     const tools = ["select", "move", "rotate", "scale", "ruler", "pan"];
     keys.forEach((k, i) => {
@@ -200,7 +195,6 @@ describe("Viewport2D interaction", () => {
   it("F frames the selection and changes the zoom", () => {
     const a = createRect("A", 200, 150, 100, 100);
     const u = mount({ ...createScene2D(), objects: [a], selectedId: a.id, selectedIds: [a.id] });
-    const c = u.canvas();
     const zoomBefore = u.live.view.zoom;
     u.key({ key: "F" });
     expect(u.handlers.onChange).toHaveBeenCalled();
@@ -212,7 +206,6 @@ describe("Viewport2D interaction", () => {
 
   it("ctrl+= / ctrl+- zoom while ctrl+0 resets the view", () => {
     const u = mount({ ...createScene2D(), view: { x: 40, y: -20, zoom: 2 } });
-    const c = u.canvas();
     u.key({ key: "=", ctrlKey: true });
     expect(u.live.view.zoom).toBeCloseTo(2.4, 5);
     u.key({ key: "-", ctrlKey: true });
@@ -223,7 +216,6 @@ describe("Viewport2D interaction", () => {
 
   it("numpad * and / change the grid step multiplier", () => {
     const u = mount(createScene2D());
-    const c = u.canvas();
     u.key({ key: "*" });
     expect(u.live.grid.multiplier).toBe(-1);
     u.key({ key: "/" });
@@ -234,7 +226,6 @@ describe("Viewport2D interaction", () => {
   it("arrow keys nudge the selection by a pixel (shift = one grid step)", () => {
     const a = createRect("A", 100, 100, 40, 40);
     const u = mount({ ...createScene2D(), objects: [a], selectedId: a.id, selectedIds: [a.id] });
-    const c = u.canvas();
     u.key({ key: "ArrowRight" });
     expect(u.live.objects[0].transform.position[0]).toBe(101);
     u.key({ key: "ArrowLeft", shiftKey: true });
@@ -244,14 +235,12 @@ describe("Viewport2D interaction", () => {
 
   it("delete asks the owner to remove the selected nodes", () => {
     const u = mount(createScene2D());
-    const c = u.canvas();
     u.key({ key: "Delete" });
     expect(u.handlers.onDelete).toHaveBeenCalled();
   });
 
   it("Y clears guides and H toggles helpers", () => {
     const u = mount({ ...createScene2D(), guides: { v: [12], h: [] }, showHelpers: true });
-    const c = u.canvas();
     u.key({ key: "y" });
     expect(u.live.guides).toEqual({ v: [], h: [] });
     u.key({ key: "h" });
@@ -260,7 +249,6 @@ describe("Viewport2D interaction", () => {
 
   it("dragging out of the ruler creates a guide on release", () => {
     const u = mount(createScene2D());
-    const c = u.canvas();
     u.fire(u.canvas(), "pointerDown", { ...point(300, 0), clientX: 8, clientY: 40 });
     u.fire(u.canvas(), "pointerMove", point(320, 60));
     u.fire(u.canvas(), "pointerUp", point(320, 60));
@@ -278,7 +266,6 @@ describe("Viewport2D interaction", () => {
       snap: { ...createScene2D().snap, grid: true, smart: false, snapPixel: false },
     };
     const u = mount(scene);
-    const c = u.canvas();
     u.fire(u.canvas(), "pointerDown", point(100, 100));
     u.fire(u.canvas(), "pointerMove", point(111, 103)); // +11, +3
     u.fire(u.canvas(), "pointerUp", point(111, 103));
@@ -291,7 +278,6 @@ describe("Viewport2D interaction", () => {
     const a = createRect("A", 0, 0, 100, 100);
     const scene: Scene2D = { ...createScene2D(), objects: [a], selectedId: a.id, selectedIds: [a.id] };
     const u = mount(scene, "scale");
-    const c = u.canvas();
     // the node centre is at world (0,0); drag the bottom-right handle outward
     u.fire(u.canvas(), "pointerDown", point(50, 50));
     u.fire(u.canvas(), "pointerMove", point(100, 100));
@@ -304,7 +290,6 @@ describe("Viewport2D interaction", () => {
     const a = createRect("A", 0, 0, 100, 40);
     const scene: Scene2D = { ...createScene2D(), objects: [a], selectedId: a.id, selectedIds: [a.id] };
     const u = mount(scene, "rotate");
-    const c = u.canvas();
     // the rotate handle sits at the node's right edge
     u.fire(u.canvas(), "pointerDown", point(50, 0));
     u.fire(u.canvas(), "pointerMove", point(50, 50)); // swing a quarter turn
@@ -317,7 +302,6 @@ describe("Viewport2D interaction", () => {
     const a = createRect("A", 100, 100, 80, 80);
     const b = createRect("B", -100, -100, 80, 80);
     const u = mount({ ...createScene2D(), objects: [a, b] });
-    const c = u.canvas();
     u.fire(u.canvas(), "pointerDown", point(100, 100));
     u.fire(u.canvas(), "pointerUp", point(100, 100));
     u.fire(u.canvas(), "pointerDown", { ...point(-100, -100), shiftKey: true });
@@ -328,7 +312,6 @@ describe("Viewport2D interaction", () => {
   it("does not touch a locked node", () => {
     const a = { ...createRect("A", 100, 100, 80, 80), locked: true };
     const u = mount({ ...createScene2D(), objects: [a] });
-    const c = u.canvas();
     u.fire(u.canvas(), "pointerDown", point(100, 100));
     u.fire(u.canvas(), "pointerUp", point(100, 100));
     expect(u.handlers.onSelect).toHaveBeenCalledWith(null);
@@ -336,7 +319,6 @@ describe("Viewport2D interaction", () => {
 
   it("right-click opens the add-node context menu", () => {
     const u = mount(createScene2D());
-    const c = u.canvas();
     u.fire(u.canvas(), "pointerDown", { ...point(100, 100), button: 2 });
     expect(u.container.textContent).toContain("Add Rect Node");
     act(() => { fireEvent.click(u.getByText("Add Sprite Node")); });

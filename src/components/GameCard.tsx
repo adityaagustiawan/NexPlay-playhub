@@ -1,6 +1,5 @@
 import { Game } from "@/data/gameData";
-import { Play, Star, Eye } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Play, Eye } from "lucide-react";
 import { useState } from "react";
 
 interface GameCardProps {

@@ -224,7 +224,6 @@ function readAccessor(
   const compSize = COMPONENT_SIZE[acc.componentType];
   const count = acc.count;
   const comps = TYPE_SIZE[acc.type] ?? 1;
-  const stride = bv?.byteStride ? (bv.byteStride >> 2) * 4 : compSize * comps;
   const strideBytes = bv?.byteStride ?? compSize * comps;
   const layout: "f32" | "u16" | "u32" =
     acc.componentType === 5126 ? "f32" : acc.componentType === 5123 ? "u16" : "u32";
@@ -790,7 +789,7 @@ export function exportFbx(scene: Scene, opts: FbxOptions = {}): string {
   out.push("");
   out.push("Connections:  {");
   L(1, 'C: "OO", 0, 0');
-  parts.forEach((part, i) => {
+  parts.forEach((_part, i) => {
     const geomId = geomStart + i;
     const modelId = modelStart + i;
     const matId = matStart + i;

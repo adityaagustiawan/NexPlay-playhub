@@ -188,7 +188,7 @@ describe("view basis", () => {
 
   it("survives looking straight down", () => {
     const view = viewSource({ yaw: 0, pitch: -Math.PI / 2 + 1e-6, dist: 10, tx: 0, ty: 0, tz: 0 });
-    const { forward, right, up } = viewBasis(view.forward);
+    const { right, up } = viewBasis(view.forward);
     expect(right.every(Number.isFinite)).toBe(true);
     expect(up.every(Number.isFinite)).toBe(true);
     expect(Math.hypot(...right)).toBeCloseTo(1, 6);

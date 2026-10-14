@@ -296,7 +296,6 @@ const Creator = () => {
   const totalPlays = myGames.reduce((sum, g) => sum + (g.plays || 0), 0);
   const totalLikes = myGames.reduce((sum, g) => sum + (g.likes || 0), 0);
   const publishedCount = myGames.filter((g) => g.released_at).length;
-  const draftCount = myGames.filter((g) => !g.released_at).length;
   const gamesRemaining = isPro ? Infinity : Math.max(0, FREE_TIER_LIMIT - myGames.length);
 
   // Creator Studio is a Pro feature. Free creators build in /create

@@ -30,7 +30,7 @@ Object.defineProperty(window, "matchMedia", {
   value: (query: string) => ({
     matches: false,
     media: query,
-    onchange: null,
+    onchange: null as ((this: MediaQueryList, ev: MediaQueryListEvent) => void) | null,
     addListener: () => {},
     removeListener: () => {},
     addEventListener: () => {},

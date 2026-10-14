@@ -121,10 +121,6 @@ export function mountGame(
   let messageUntil = 0;
   let paused = false;
 
-  const UP = new Set(["ArrowUp", "w", "W", " "]);
-  const DOWN = new Set(["ArrowDown", "s", "S"]);
-  const LEFT = new Set(["ArrowLeft", "a", "A"]);
-  const RIGHT = new Set(["ArrowRight", "d", "D"]);
   const pressed = new Set<string>();
 
   const entities: Entity[] = [];

@@ -9,7 +9,6 @@
 import {
   DEFAULT_CONFIG,
   clampNumber,
-  slugify,
   type Difficulty,
   type Dimension,
   type Mode,

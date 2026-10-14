@@ -4,7 +4,6 @@ import { authErrorMessage, friendlyAuthError } from "@/lib/authError";
 import { NavLink } from "@/components/NavLink";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 import { UserPlus, Mail, Lock, User, Eye, EyeOff, Gamepad2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 
 const Signup = () => {
   const [email, setEmail] = useState("");
@@ -14,7 +13,6 @@ const Signup = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const navigate = useNavigate();
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();

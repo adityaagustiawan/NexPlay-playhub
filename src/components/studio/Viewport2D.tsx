@@ -241,15 +241,6 @@ export function Viewport2D({
     return null;
   }, []);
 
-  /** World pivot of the primary selected node. */
-  const pivotWorld = useCallback((): Vec2 => {
-    const sc = sceneRef.current;
-    const primary = findObject(sc, selIdsOf(sc)[0]);
-    if (!primary) return [0, 0];
-    const p = localToWorld(primary, primary.pivot[0], primary.pivot[1]);
-    return p;
-  }, []);
-
   /** Snapshot every selected node's position at drag start (Godot's prev_xform). */
   const snapshotStarts = (sc: Scene2D) =>
     selIdsOf(sc).map((id) => {
@@ -292,7 +283,7 @@ export function Viewport2D({
     if (gridVisible(sc, sc.snap.grid)) drawGrid(ctx, xf, vw, vh, sc, stepPx);
     drawGuides(ctx, xf, vw, vh, sc);
     drawWindowRect(ctx, xf, sc);
-    drawObjects(ctx, xf, sc, idsRef.current, hover);
+    drawObjects(ctx, xf, sc, hover);
     drawSelection(ctx, toScreen, sc, idsRef.current, tool, localSpace, spaceHeld);
     drawSnapHints(ctx, toScreen, drag);
     if (drag.kind === "box") drawBox(ctx, toScreen, drag.startWorld, drag.cur);
@@ -962,7 +953,6 @@ function drawObjects(
   ctx: CanvasRenderingContext2D,
   xf: Xform,
   scene: Scene2D,
-  selectedIds: string[],
   hoverId: string | null,
 ) {
   const list = scene.objects.slice().sort((a, b) => a.zIndex - b.zIndex);

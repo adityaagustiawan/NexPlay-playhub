@@ -12,13 +12,12 @@ import { GraphEditor } from "@/components/studio/GraphEditor";
 import { NodeEditor } from "@/components/studio/NodeEditor";
 import { ImageEditor } from "@/components/studio/ImageEditor";
 import { SpriteEditor } from "./SpriteEditor";
-import { Viewport2D } from "./Viewport2D";
 import { ConsolePanel } from "@/components/studio/ConsolePanel";
 import { ScriptingEditor } from "@/components/studio/ScriptingEditor";
 import { GameLogicEditor } from "@/components/studio/GameLogicEditor";
 import { GamePreview } from "@/components/GamePreview";
 import { GameView, type GameStatus } from "@/components/studio/GameView";
-import { StudioMenu, type StudioMenuEntry } from "@/components/studio/StudioMenu";
+import type { StudioMenuEntry } from "@/components/studio/StudioMenu";
 import type { GamePackage } from "@/engine/gameLoader";
 import type { GameRecord } from "@/engine/gameLoader";
 import type { StudioConfig } from "@/lib/studioConfig";
@@ -176,14 +175,12 @@ export function WorkspaceRenderer(props: LayoutProps) {
     editMode,
     tool,
     setTool,
-    shading,
     headerMenusRender,
     tools,
     viewportRef,
     viewportBodyRef,
     onViewportDragOver,
     onViewportDrop,
-    setEditMode,
     panelWidth,
     setPanelWidth,
     outlinerHeight,

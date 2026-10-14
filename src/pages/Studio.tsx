@@ -24,7 +24,6 @@ import {
   type Mode,
   type StudioConfig,
 } from "@/lib/studioConfig";
-import { GamePreview } from "@/components/GamePreview";
 import {
   createScene2D,
   serializeScene2D,
@@ -34,7 +33,7 @@ import {
   type Scene2D,
 } from "@/lib/scene2d";
 import { TOOL_LABELS, type Tool2D } from "@/lib/scene2d";
-import { Viewport3D, type Viewport3DHandle, type ViewportShading } from "@/components/studio/Viewport3D";
+import type { Viewport3DHandle, ViewportShading } from "@/components/studio/Viewport3D";
 import {
   activeCamera,
   addObject,
@@ -52,7 +51,6 @@ import {
   findObject,
   insertKeyframe,
   moveVertices,
-  nextId,
   patchObject,
   removeObject,
   scaleSelection,
@@ -83,8 +81,8 @@ import { type StudioTemplate } from "@/lib/templates";
 import { AssetLibrary } from "@/components/studio/AssetLibrary";
 import { TemplatePickerDialog } from "@/components/studio/TemplatePickerDialog";
 import { StudioMenu, type StudioMenuEntry } from "@/components/studio/StudioMenu";
-import { Outliner, type OutlinerKey } from "@/components/studio/Outliner";
-import { PropertiesPanel, type PropTab } from "@/components/studio/PropertiesPanel";
+import type { OutlinerKey } from "@/components/studio/Outliner";
+import type { PropTab } from "@/components/studio/PropertiesPanel";
 import { OpenGameDialog, loadMyGames, type GameSummary } from "@/components/studio/OpenGameDialog";
 import { OperatorSearch, type StudioOperator } from "@/components/studio/OperatorSearch";
 import { useBlenderInput } from "@/hooks/useBlenderInput";
@@ -315,20 +313,6 @@ const Studio = () => {
   /** Godot 2D toolbar state. */
   const [tool2d, setTool2d] = useState<Tool2D>("select");
   const [localSpace2d, setLocalSpace2d] = useState(true);
-
-  const pushSceneHistory = useCallback(
-    (next: Scene, replace = false) => {
-      setSceneHistory((h) => {
-        const snap = serializeScene(next);
-        const prev = h[h.length - 1];
-        if (!replace && prev === snap) return h;
-        const nh = replace ? [...h.slice(0, -1), snap] : [...h, snap];
-        return nh.length > 100 ? nh.slice(nh.length - 100) : nh;
-      });
-      if (!replace) setSceneFuture([]);
-    },
-    [],
-  );
 
   const pushScene2dHistory = useCallback(
     (next: Scene2D, replace = false) => {

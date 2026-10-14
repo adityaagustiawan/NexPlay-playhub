@@ -2,7 +2,6 @@
 import { describe, expect, it } from "vitest";
 import {
   AUTUMN_EVENT,
-  EVENT_STORAGE_KEY,
   SEASONAL_EVENTS,
   buildLeaves,
   eventOrdinal,
@@ -11,7 +10,6 @@ import {
   isEventActive,
   resolveTheme,
   seededRandom,
-  setEventOverride,
   prefersReducedMotion,
   type SeasonalEvent,
 } from "@/lib/seasonalEvents";

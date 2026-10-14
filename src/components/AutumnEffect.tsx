@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Leaf } from "lucide-react";
 import { buildLeaves, prefersReducedMotion } from "@/lib/seasonalEvents";
 import { AUTUMN_EVENT } from "@/lib/seasonalEvents";
 

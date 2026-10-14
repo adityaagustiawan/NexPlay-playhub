@@ -36,7 +36,6 @@ const ruleCls =
 const labelCls = "mb-1 flex items-center gap-1.5 text-[10px] font-heading uppercase tracking-wide text-[#9aa7b8]";
 const inpCls =
   "h-7 w-full rounded-[3px] border border-[#1d1f23] bg-[#25272b] px-2 text-[12px] text-[#e6e6e6] outline-none focus:border-[#4772b3]";
-const selCls = `${inpCls} cursor-pointer`;
 const segBtn = (on: boolean) =>
   `h-7 flex-1 rounded-[3px] text-[11px] font-medium transition-colors ${
     on ? "bg-[#4772b3] text-white" : "bg-[#25272b] text-[#a0a0a0] hover:bg-[#3a3a3a]"
