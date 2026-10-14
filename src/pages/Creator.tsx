@@ -15,6 +15,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ItemStoreEditor } from "@/components/ItemStoreEditor";
 import { fetchCreatorSales } from "@/lib/devcoinsApi";
 import { devcoinsToUsd, formatDevcoins } from "@/lib/devcoins";
+import { useNexCode } from "@/hooks/useNexCode";
+import { NexCodeTerminal } from "@/components/NexCodeTerminal";
 import {
   Gamepad2,
   Plus,
@@ -26,6 +28,7 @@ import {
   AlertCircle,
   Loader2,
   Sparkles,
+  Wand2,
   TrendingUp,
   Eye,
   Heart,
@@ -59,15 +62,22 @@ interface Game {
 
 const Creator = () => {
   // isPro already counts admins as Pro (they get every feature).
-  const { user, isPro } = useAuth();
+  const { user, session, isPro, isBlocked } = useAuth();
   const navigate = useNavigate();
 
   // Form state
   const [title, setTitle] = useState("");
+  // The AI prompt and the game description are deliberately separate: the
+  // prompt is a one-shot instruction for NexCode, the description is stored
+  // with the game (and is what the model drafts back into the form).
+  const [aiPrompt, setAiPrompt] = useState("");
   const [description, setDescription] = useState("");
   const [gameplayJson, setGameplayJson] = useState('{\n  "difficulty": "medium",\n  "levels": 3\n}');
   const [releasing, setReleasing] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+
+  // NexCode build stream (the "Describe your game" AI action).
+  const nex = useNexCode();
 
   // Error/success messages
   const [error, setError] = useState<string | null>(null);
@@ -132,6 +142,32 @@ const Creator = () => {
   // top-up webhook), so the upgrade CTA simply sends the user to /topup.
   const goToTopUp = () => {
     navigate("/topup?unlock=pro");
+  };
+
+  // Stream a game build from NexCode and draft the result into the form so the
+  // creator can review (and tweak) before creating it.
+  const handleAiGenerate = async () => {
+    const prompt = aiPrompt.trim();
+    if (!prompt || nex.running) return;
+    setError(null);
+    setSuccess(null);
+
+    if (isBlocked) {
+      setError("Your account is suspended or banned, so you can't generate games right now.");
+      return;
+    }
+
+    nex.clear();
+    const game = await nex.run(prompt, session?.access_token);
+    if (!game) {
+      if (nex.blocked) setError(nex.blocked);
+      return;
+    }
+
+    setTitle(game.title ?? "");
+    setDescription(game.description ?? "");
+    setGameplayJson(JSON.stringify(game.gameplay ?? {}, null, 2));
+    setSuccess(`NexCode drafted “${game.title}”. Review the details, then create the game.`);
   };
 
   const handleCreateGame = async () => {
@@ -427,10 +463,46 @@ const Creator = () => {
               </div>
               <Textarea
                 placeholder="e.g. A 2D platformer where you're a cat collecting fish in space..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                    e.preventDefault();
+                    void handleAiGenerate();
+                  }
+                }}
+                disabled={nex.running}
                 className="w-full min-h-[100px]"
               />
+              <div className="flex flex-wrap items-center gap-3">
+                <Button onClick={handleAiGenerate} disabled={nex.running || isBlocked || !aiPrompt.trim()}>
+                  {nex.running ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Building...
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="h-4 w-4 mr-2" />
+                      Generate with AI
+                    </>
+                  )}
+                </Button>
+                <span className="font-body text-xs text-muted-foreground">
+                  Drafts the title, description and gameplay config. Review, then create.
+                </span>
+              </div>
+
+              {/* NexCode build log */}
+              {(nex.lines.length > 0 || nex.running) && (
+                <NexCodeTerminal lines={nex.lines} running={nex.running} />
+              )}
+              {nex.blocked && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{nex.blocked}</AlertDescription>
+                </Alert>
+              )}
             </div>
 
             {/* Game Details Form */}

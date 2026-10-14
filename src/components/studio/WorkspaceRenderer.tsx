@@ -25,7 +25,7 @@ import type { StudioConfig } from "@/lib/studioConfig";
 import type { LucideIcon } from "lucide-react";
 import type { SceneObject } from "@/lib/scene3d";
 import { useNavigate } from "react-router-dom";
-import type { ReactNode, RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 
 export type Workspace = "Layout" | "Modeling" | "Shading" | "Animation" | "Rendering" | "Scripting";
 
@@ -156,6 +156,8 @@ interface LayoutProps {
 
 export function WorkspaceRenderer(props: LayoutProps) {
   const navigate = useNavigate();
+  /** Animation workspace lower half: Dope Sheet or F-Curve Graph Editor. */
+  const [animView, setAnimView] = useState<"dope" | "graph">("dope");
   const {
     workspace,
     config,
@@ -418,22 +420,47 @@ export function WorkspaceRenderer(props: LayoutProps) {
         )}
       </div>
       {workspace === "Animation" ? (
-        <div className="flex min-h-[160px] max-h-[300px] shrink-0 flex-col border-t border-black">
-          <div className="flex h-1/2 min-h-0">
-            <DopeSheet
-              frame={animFrame}
-              endFrame={animEnd}
-              channels={dopeChannels}
-              onFrameChange={onAnimFrame}
-            />
+        <div className="flex min-h-[180px] max-h-[340px] shrink-0 flex-col border-t border-black">
+          <div className="flex h-6 shrink-0 items-center gap-1 border-b border-[#1d1d1d] bg-[#303030] px-2 text-[10px]">
+            {(["dope", "graph"] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setAnimView(v)}
+                className={`h-5 rounded-[3px] px-2 ${
+                  animView === v ? "bg-[#4772b3] text-white" : "text-[#a8a8a8] hover:bg-[#3a3a3a]"
+                }`}
+              >
+                {v === "dope" ? "Dope Sheet" : "Graph Editor"}
+              </button>
+            ))}
           </div>
-          <div className="flex h-1/2 min-h-0">
-            {timelineFor("timeline-anim")}
+          <div className="flex min-h-0 flex-1">
+            {animView === "graph" ? (
+              <GraphEditor
+                scene={viewport.scene}
+                frame={animFrame ?? 0}
+                endFrame={animEnd ?? 120}
+                onFrameChange={(f) => onAnimFrame?.(f)}
+              />
+            ) : (
+              <DopeSheet
+                frame={animFrame}
+                endFrame={animEnd}
+                channels={dopeChannels}
+                onFrameChange={onAnimFrame}
+              />
+            )}
           </div>
+          <div className="flex h-[92px] shrink-0 flex-col">{timelineFor("timeline-anim")}</div>
         </div>
       ) : workspace === "Rendering" ? (
         <div className="flex h-[180px] shrink-0 border-t border-black">
-          <NodeEditor />
+          <ImageEditor
+            scene={viewport.scene}
+            selectedObjectId={selectedObjectId}
+            theme={config.theme}
+          />
         </div>
       ) : workspace === "Scripting" ? (
         <div className="flex h-[264px] shrink-0 border-t border-black">
@@ -472,7 +499,7 @@ export function WorkspaceRenderer(props: LayoutProps) {
               onRedo={onRedo2d}
             />
           ) : (
-            <ImageEditor />
+            <NodeEditor config={config} setConfig={setConfig} />
           )}
         </div>
       ) : (
