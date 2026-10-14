@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -9,25 +10,35 @@ import { RequireAdmin } from "@/components/RequireAdmin";
 import { FreeTierOnly } from "@/components/FreeTierOnly";
 import { SeasonalEventLayer } from "@/components/SeasonalEventLayer";
 import Landing from "./pages/Landing";
-import Library from "./pages/Library";
-import Explore from "./pages/Explore";
-import Create from "./pages/Create";
-import Creator from "./pages/Creator";
-import Play from "./pages/Play";
-import Friends from "./pages/Friends";
-import TopUp from "./pages/TopUp";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import Profile from "./pages/Profile";
-import Admin from "./pages/Admin";
-import DevCoins from "./pages/DevCoins";
-import GameDetail from "./pages/GameDetail";
-import NotFound from "./pages/NotFound";
-import Studio from "./pages/Studio";
-import AutumnEvent from "./pages/AutumnEvent";
-import Autumn from "./pages/Autumn";
+
+// Route pages are code-split: the heavy editor / dashboard / admin bundles load
+// only when their route is opened, keeping the first paint small.
+const Library = lazy(() => import("./pages/Library"));
+const Explore = lazy(() => import("./pages/Explore"));
+const Create = lazy(() => import("./pages/Create"));
+const Creator = lazy(() => import("./pages/Creator"));
+const Play = lazy(() => import("./pages/Play"));
+const Friends = lazy(() => import("./pages/Friends"));
+const TopUp = lazy(() => import("./pages/TopUp"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Admin = lazy(() => import("./pages/Admin"));
+const DevCoins = lazy(() => import("./pages/DevCoins"));
+const GameDetail = lazy(() => import("./pages/GameDetail"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Studio = lazy(() => import("./pages/Studio"));
+const AutumnEvent = lazy(() => import("./pages/AutumnEvent"));
+const Autumn = lazy(() => import("./pages/Autumn"));
 
 const queryClient = new QueryClient();
+
+/** Shown while a route chunk downloads. */
+const RouteFallback = () => (
+  <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+  </div>
+);
 
 /**
  * Landing (nexconsole) or the editor (Nexstudio) depending on the hostname.
@@ -50,7 +61,8 @@ const App = () => (
         <AuthProvider>
           {/* Seasonal theme + event effects wrap every page */}
           <SeasonalEventLayer />
-          <Routes>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
             <Route path="/" element={<RootRoute />} />
             <Route path="/studio" element={<Studio />} />
             <Route path="/autumn" element={<Autumn />} />
@@ -72,7 +84,8 @@ const App = () => (
             <Route path="/game/:id" element={<GameDetail />} />
             <Route path="/autumn-event" element={<AutumnEvent />} />
             <Route path="*" element={<NotFound />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
