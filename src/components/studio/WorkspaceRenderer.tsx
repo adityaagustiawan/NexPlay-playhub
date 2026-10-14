@@ -454,7 +454,7 @@ export function WorkspaceRenderer(props: LayoutProps) {
         </div>
       ) : workspace === "Shading" ? (
         <div className="flex h-[200px] shrink-0 border-t border-black">
-          {dimension === "2d" ? (
+          {dimension === "2d" && scene2d ? (
             <SpriteEditor
               scene={scene2d}
               tool={tool2d}

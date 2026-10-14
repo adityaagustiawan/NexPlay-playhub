@@ -154,6 +154,18 @@ const primitiveLabel = (kind: PrimitiveKind): string =>
     suzanne: "Suzanne",
   })[kind];
 
+/** Every primitive the Add menu can create, in Blender's menu order. */
+const PRIMITIVE_KINDS: PrimitiveKind[] = [
+  "cube",
+  "uv_sphere",
+  "ico_sphere",
+  "cylinder",
+  "cone",
+  "plane",
+  "torus",
+  "suzanne",
+];
+
 /** Keeps object scale inside a sane range so gizmo drags can't explode. */
 const clampScale = (v: number) => Math.max(0.02, Math.min(40, v));
 
@@ -1237,8 +1249,6 @@ const Studio = () => {
     setAnimFrame(0);
     setAnimPlaying(false);
     setShading("solid");
-    setSceneHistory([serializeScene(createDemoScene())]);
-    setSceneFuture([]);
     setNonce((n) => n + 1);
   };
 
@@ -1853,8 +1863,8 @@ const Studio = () => {
   /** Blender's Add menu: Mesh / Light / Camera, spawning on the 3D cursor. */
   const addMenuItems: StudioMenuEntry[] = [
     { section: "Mesh" },
-    ...(Object.keys(primitiveLabel) as PrimitiveKind[]).map((kind) => ({
-      label: primitiveLabel[kind],
+    ...PRIMITIVE_KINDS.map((kind) => ({
+      label: primitiveLabel(kind),
       onSelect: () => addPrimitive(kind),
     })),
     { separator: true },
@@ -2037,7 +2047,7 @@ const Studio = () => {
     <div data-add-flyout className="absolute left-full top-0 z-10 ml-1 w-[190px] rounded-[4px] border border-[#3d3d3d] bg-[#2b2b2b]/98 p-1 shadow-xl">
       <div className="px-2 py-1 text-[10px] uppercase tracking-wide text-[#8a8a8a]">Mesh</div>
       <div className="grid grid-cols-2 gap-0.5">
-        {(Object.keys(primitiveLabel) as PrimitiveKind[]).map((kind) => (
+        {PRIMITIVE_KINDS.map((kind) => (
           <button
             key={kind}
             type="button"
@@ -2047,7 +2057,7 @@ const Studio = () => {
             }}
             className="truncate rounded-[3px] px-2 py-1 text-left text-[11px] text-[#d6d6d6] hover:bg-[#3a3a3a]"
           >
-            {primitiveLabel[kind]}
+            {primitiveLabel(kind)}
           </button>
         ))}
       </div>
@@ -2503,7 +2513,6 @@ const Studio = () => {
                 onSelect: () => setEditMode(m),
               }))}
             />
-            {topMenus ? null : null}
             {headerMenus.map((m) => (
               <StudioMenu
                 key={m.label}
@@ -2654,7 +2663,6 @@ const Studio = () => {
               onCameraMove: moveActiveCamera,
               onCameraOrbit: orbitActiveCamera,
               onCameraZoom: zoomActiveCamera,
-              shading: shading as "solid" | "smooth" | "wire" | "mat" | "rend",
             }}
             outlinerObjects={scene.objects}
             selectedObjectId={objectId}

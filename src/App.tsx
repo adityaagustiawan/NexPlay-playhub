@@ -71,7 +71,6 @@ const App = () => (
             />
             <Route path="/game/:id" element={<GameDetail />} />
             <Route path="/autumn-event" element={<AutumnEvent />} />
-            <Route path="/autumn" element={<AutumnEvent />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

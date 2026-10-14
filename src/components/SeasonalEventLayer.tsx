@@ -11,7 +11,13 @@
 // theme but stops the movement.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Leaf, Sparkles, X } from "lucide-react";
-import { resolveTheme, type SeasonalEvent } from "@/lib/seasonalEvents";
+import {
+  findEvent,
+  resolveTheme,
+  setEventOverride,
+  type EventOverride,
+  type SeasonalEvent,
+} from "@/lib/seasonalEvents";
 
 interface Props {
   /** Hard override, mainly for tests and previews. `undefined` = auto-detect. */
@@ -125,6 +131,19 @@ export function SeasonalEventLayer({ force, showBanner = true }: Props) {
   const [now, setNow] = useState(() => Date.now());
   const timer = useRef<number | null>(null);
 
+  // A `?event=<id>|off|default` query param is a deliberate preview — persist
+  // it so the override survives navigation to other pages.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const param = new URLSearchParams(window.location.search).get("event");
+    if (!param) return;
+    const value = param.toLowerCase().trim();
+    // "auto" clears a stored override; the rest set one.
+    if (value === "auto" || value === "off" || value === "default" || findEvent(value)) {
+      setEventOverride(value as EventOverride);
+    }
+  }, []);
+
   // Apply / clear the palette on <html>.
   useEffect(() => {
     const root = document.documentElement;
@@ -234,14 +253,10 @@ export function SeasonalEventLayer({ force, showBanner = true }: Props) {
             </div>
             <button
               type="button"
-<<<<<<< HEAD
-              onClick={dismiss}
-=======
               onClick={(e) => {
                 e.stopPropagation();
                 dismiss();
               }}
->>>>>>> 64e9947 (feat: add autumn theme, event pages, and promo banner on library)
               aria-label="Dismiss event banner"
               className="ml-1 rounded-full p-1 text-[hsl(30_12%_62%)] transition-colors hover:bg-[hsl(24_16%_20%)] hover:text-[hsl(32_30%_94%)]"
             >

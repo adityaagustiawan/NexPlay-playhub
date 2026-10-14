@@ -49,6 +49,12 @@ interface PolyHavenItem {
   thumb: string;
 }
 
+/** The subset of a Poly Haven asset entry this browser reads. */
+interface PolyHavenInfo {
+  name?: string;
+  categories?: string[];
+}
+
 interface Props {
   /** Add a parsed model to the scene (updates state + notices in Studio). */
   onAddMesh: (mesh: ImportedMesh) => void;
@@ -73,10 +79,10 @@ export function AssetLibrary({ onAddMesh, onImportFile }: Props) {
     try {
       const res = await fetch("https://api.polyhaven.com/assets?t=models", { signal: AbortSignal.timeout(12000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const map = (await res.json()) as Record<string, any>;
+      const map = (await res.json()) as Record<string, PolyHavenInfo>;
       const items: PolyHavenItem[] = [];
       for (const [id, info] of Object.entries(map)) {
-        const cat = (info.categories as string[])?.[0];
+        const cat = info.categories?.[0];
         if (!cat) continue;
         items.push({
           id,

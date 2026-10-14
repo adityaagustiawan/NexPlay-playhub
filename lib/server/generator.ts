@@ -182,17 +182,36 @@ function safeColor(value: unknown, fallback: string): string {
   return typeof value === "string" && HEX.test(value.trim()) ? value.trim() : fallback;
 }
 
+interface LLMGameInput {
+  title?: unknown;
+  description?: unknown;
+  gameplay?: {
+    mode?: unknown;
+    genre?: unknown;
+    difficulty?: unknown;
+    levels?: unknown;
+    goal?: unknown;
+    speed?: unknown;
+    spawnMs?: unknown;
+    theme?: Record<string, unknown>;
+    names?: { player?: unknown; good?: unknown; bad?: unknown };
+  };
+  assets?: { palette?: unknown };
+}
+
 function coerceLLMGame(raw: unknown, prompt: string): GeneratedGame | null {
   if (!raw || typeof raw !== "object") return null;
   const base = generateLocal(prompt);
-  const g = raw as Record<string, any>;
-  const gp = (g.gameplay ?? {}) as Record<string, any>;
+  const g = raw as LLMGameInput;
+  const gp = g.gameplay ?? {};
 
-  const mode: GameMode = ["catch", "shooter", "runner"].includes(gp.mode) ? gp.mode : base.gameplay.mode;
-  const difficulty: Difficulty = ["easy", "medium", "hard"].includes(gp.difficulty)
-    ? gp.difficulty
+  const mode: GameMode = ["catch", "shooter", "runner"].includes(gp.mode as string)
+    ? (gp.mode as GameMode)
+    : base.gameplay.mode;
+  const difficulty: Difficulty = ["easy", "medium", "hard"].includes(gp.difficulty as string)
+    ? (gp.difficulty as Difficulty)
     : base.gameplay.difficulty;
-  const theme = (gp.theme ?? {}) as Record<string, unknown>;
+  const theme = gp.theme ?? {};
 
   const title = typeof g.title === "string" && g.title.trim() ? g.title.trim().slice(0, 60) : base.title;
   const description =

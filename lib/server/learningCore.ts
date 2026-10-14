@@ -12,6 +12,19 @@ export interface LearningExample {
   config: unknown;
 }
 
+/** Loose shape of a stored game config, read defensively for few-shot prompts. */
+interface LearningConfig {
+  title?: unknown;
+  gameplay?: {
+    mode?: unknown;
+    genre?: unknown;
+    difficulty?: unknown;
+    speed?: unknown;
+    spawnMs?: unknown;
+  };
+  assets?: { palette?: unknown };
+}
+
 const STOPWORDS = new Set([
   "the", "a", "an", "and", "or", "but", "with", "for", "from", "into", "onto",
   "your", "you", "game", "make", "build", "create", "about", "where", "that",
@@ -62,17 +75,17 @@ export function toFewShot(examples: LearningExample[]): string {
   if (!examples.length) return "";
   return examples
     .map((e, i) => {
-      const g = (e.config ?? {}) as Record<string, any>;
-      const gp = (g.gameplay ?? {}) as Record<string, any>;
+      const g = (e.config ?? {}) as LearningConfig;
+      const gp = g.gameplay ?? {};
       const bits = [
         `prompt="${e.prompt.slice(0, 120)}"`,
         `title="${String(g.title ?? "").slice(0, 60)}"`,
-        `mode=${gp.mode ?? e.mode ?? "?"}`,
+        `mode=${String(gp.mode ?? e.mode ?? "?")}`,
         `genre="${String(gp.genre ?? "").slice(0, 40)}"`,
-        `difficulty=${gp.difficulty ?? e.difficulty ?? "?"}`,
-        `speed=${gp.speed ?? "?"}`,
-        `spawnMs=${gp.spawnMs ?? "?"}`,
-        `theme=${e.theme ?? g.assets?.palette ?? ""}`,
+        `difficulty=${String(gp.difficulty ?? e.difficulty ?? "?")}`,
+        `speed=${String(gp.speed ?? "?")}`,
+        `spawnMs=${String(gp.spawnMs ?? "?")}`,
+        `theme=${String(e.theme ?? g.assets?.palette ?? "")}`,
       ];
       return `${i + 1}. ${bits.join(", ")}`;
     })

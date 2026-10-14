@@ -101,7 +101,11 @@ export function composeMatrix(t?: number[], q?: number[], s?: number[]): number[
   let m = IDENTITY;
   if (q && q.length === 4) m = matMul(m, quatToMat(q));
   if (s && s.length === 3) m = matMul(m, [s[0], 0, 0, 0, 0, s[1], 0, 0, 0, 0, s[2], 0, 0, 0, 0, 1]);
-  if (t && t.length === 3) m[12] = t[0], m[13] = t[1], m[14] = t[2];
+  if (t && t.length === 3) {
+    m[12] = t[0];
+    m[13] = t[1];
+    m[14] = t[2];
+  }
   return m;
 }
 
@@ -147,7 +151,6 @@ export function sceneMeshObjects(scene: Scene): SceneObject[] {
 
 // ----------------------------------------------------------------- import GLB
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 interface GltfAccessor {
   bufferView?: number;
   byteOffset?: number;
@@ -178,7 +181,28 @@ interface GltfPrimitive {
   material?: number;
   mode?: number;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
+interface GltfMesh {
+  name?: string;
+  primitives: GltfPrimitive[];
+}
+interface GltfMaterial {
+  name?: string;
+  pbrMetallicRoughness?: {
+    baseColorFactor?: number[];
+    metallicFactor?: number;
+    roughnessFactor?: number;
+  };
+}
+/** The subset of the glTF JSON document this importer reads. */
+interface GltfJson {
+  buffers?: { byteLength: number }[];
+  bufferViews?: GltfBufferView[];
+  accessors?: GltfAccessor[];
+  meshes?: GltfMesh[];
+  nodes?: GltfNode[];
+  materials?: GltfMaterial[];
+  scenes?: { nodes?: number[] }[];
+}
 
 const COMPONENT_SIZE: Record<number, number> = {
   5120: 1, // BYTE
@@ -244,13 +268,12 @@ export function importGlb(data: ArrayBuffer): ImportedMesh[] {
     offset += 8 + len + (len % 4);
   }
   // Defensive: zero-padded JSON chunks exist in the wild; spaces are whitespace.
-  const json = JSON.parse(jsonText.replace(/\0/g, " ").trim()) as any;
-  const buffers = json.buffers ?? [];
+  const json = JSON.parse(jsonText.replace(/\0/g, " ").trim()) as GltfJson;
   const bufferViews: GltfBufferView[] = json.bufferViews ?? [];
   const accessors: GltfAccessor[] = json.accessors ?? [];
-  const meshes: any[] = json.meshes ?? [];
+  const meshes: GltfMesh[] = json.meshes ?? [];
   const nodes: GltfNode[] = json.nodes ?? [];
-  const materials: any[] = json.materials ?? [];
+  const materials: GltfMaterial[] = json.materials ?? [];
 
   const colorForMaterial = (mi?: number): string | undefined => {
     const m = mi == null ? undefined : materials[mi];
@@ -283,7 +306,7 @@ export function importGlb(data: ArrayBuffer): ImportedMesh[] {
             const v: Vec3 = [raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]];
             vertices.push(applyMatrix(world, v));
           }
-          let faces: number[][] = [];
+          const faces: number[][] = [];
           if (prim.indices != null) {
             const idx = readAccessor(bin, bufferViews, accessors[prim.indices!]);
             for (let i = 0; i + 2 < idx.length; i += 3) faces.push([idx[i], idx[i + 1], idx[i + 2]]);
@@ -347,11 +370,11 @@ export function exportGlb(scene: Scene, opts: GlbOptions = {}): Uint8Array {
   const objects = sceneMeshObjects(scene);
   if (objects.length === 0) throw new Error("Nothing to export — the scene has no mesh objects.");
 
-  const accessors: any[] = [];
-  const bufferViews: any[] = [];
-  const nodes: any[] = [];
-  const meshDefs: any[] = [];
-  const materials: any[] = [];
+  const accessors: GltfAccessor[] = [];
+  const bufferViews: GltfBufferView[] = [];
+  const nodes: GltfNode[] = [];
+  const meshDefs: GltfMesh[] = [];
+  const materials: GltfMaterial[] = [];
   const nodeOrder: number[] = [];
 
   const align4 = (n: number) => (n % 4 === 0 ? n : n + (4 - (n % 4)));

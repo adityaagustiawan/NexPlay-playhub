@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { planGame, parseModelConfig, mergeConfig, diffConfig, museSystemPrompt } from "@/lib/musePlan";
+import {
+  planGame,
+  parseModelConfig,
+  extractFirstJsonObject,
+  mergeConfig,
+  diffConfig,
+  museSystemPrompt,
+} from "@/lib/musePlan";
 import { DEFAULT_CONFIG } from "@/lib/studioConfig";
 import { PROVIDERS, defaultAIConfig, findProvider, allModels } from "@/lib/aiProviders";
 
@@ -75,6 +82,40 @@ describe("parseModelConfig", () => {
 
   it("returns null for prose without json", () => {
     expect(parseModelConfig("sorry, I can't do that")).toBeNull();
+  });
+
+  it("parses bare json surrounded by prose (greedy-brace regression)", () => {
+    const out = parseModelConfig('Sure! Here is the config { "config": { "goal": 7 } } — enjoy.');
+    expect(out?.config?.goal).toBe(7);
+  });
+
+  it("stops at the first balanced object when prose follows", () => {
+    const out = parseModelConfig('{"config":{"mode":"runner"}} and then some {unclosed');
+    expect(out?.config?.mode).toBe("runner");
+  });
+
+  it("ignores braces inside JSON strings", () => {
+    const out = parseModelConfig('{"rationale":"a } b { c","config":{"goal":3}}');
+    expect(out?.rationale).toBe("a } b { c");
+    expect(out?.config?.goal).toBe(3);
+  });
+});
+
+describe("extractFirstJsonObject", () => {
+  it("returns null when there is no object", () => {
+    expect(extractFirstJsonObject("no braces here")).toBeNull();
+  });
+
+  it("extracts a nested balanced object", () => {
+    expect(extractFirstJsonObject('x {"a":{"b":1}} y')).toBe('{"a":{"b":1}}');
+  });
+
+  it("handles escaped quotes inside strings", () => {
+    expect(extractFirstJsonObject('{"a":"he said \\"hi\\"","b":2}')).toBe('{"a":"he said \\"hi\\"","b":2}');
+  });
+
+  it("returns null for an unbalanced trailing object", () => {
+    expect(extractFirstJsonObject('{"a":1')).toBeNull();
   });
 });
 

@@ -18,6 +18,16 @@ export interface GeneratedGame {
   assets: Record<string, unknown>;
 }
 
+/** One server-sent event from the /api/generate-game NDJSON stream. */
+interface NexCodeStreamEvent {
+  type: "line" | "warning" | "blocked" | "result" | "error";
+  level?: NexCodeLevel;
+  text?: string;
+  message?: string;
+  game?: GeneratedGame;
+  generationId?: string;
+}
+
 interface UseNexCode {
   lines: NexCodeLine[];
   running: boolean;
@@ -87,7 +97,6 @@ export function useNexCode(): UseNexCode {
         let buffer = "";
         let game: GeneratedGame | null = null;
 
-        // eslint-disable-next-line no-constant-condition
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
@@ -97,24 +106,24 @@ export function useNexCode(): UseNexCode {
           for (const chunk of chunks) {
             const line = chunk.trim();
             if (!line) continue;
-            let evt: any;
+            let evt: NexCodeStreamEvent;
             try {
-              evt = JSON.parse(line);
+              evt = JSON.parse(line) as NexCodeStreamEvent;
             } catch {
               continue;
             }
-            if (evt.type === "line") push(evt.level as NexCodeLevel, evt.text);
-            else if (evt.type === "warning") push("warning", evt.text);
+            if (evt.type === "line") push(evt.level ?? "info", evt.text ?? "");
+            else if (evt.type === "warning") push("warning", evt.text ?? "");
             else if (evt.type === "blocked") {
               setBlocked(evt.message ?? "Request blocked.");
               push("error", "NexCode cancelled this request.");
             } else if (evt.type === "result") {
-              game = evt.game as GeneratedGame;
+              if (evt.game) game = evt.game;
               if (typeof evt.generationId === "string") setGenerationId(evt.generationId);
               push("ok", `Built “${evt.game?.title}”.`);
             } else if (evt.type === "error") {
-              push("error", evt.message);
-              setError(evt.message);
+              push("error", evt.message ?? "");
+              setError(evt.message ?? null);
             }
           }
         }

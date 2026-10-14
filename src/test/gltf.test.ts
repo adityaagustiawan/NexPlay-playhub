@@ -22,11 +22,21 @@ import {
   triangulate,
 } from "@/lib/gltf";
 
+/** The minimal GLB JSON shape these tests assert against. */
+interface GlbJson {
+  asset: { version: string };
+  meshes: { primitives: { attributes: Record<string, number>; indices?: number; material?: number }[] }[];
+  accessors: { type: string; componentType: number; count: number; min?: number[]; max?: number[] }[];
+  materials: { name: string; pbrMetallicRoughness: { baseColorFactor: number[] } }[];
+  nodes: { name?: string; mesh?: number; matrix?: number[] }[];
+  scenes: { name?: string; nodes: number[] }[];
+}
+
 /** Extracts the JSON chunk of a GLB byte array (for structural assertions). */
-function glbJson(bytes: Uint8Array): any {
+function glbJson(bytes: Uint8Array): GlbJson {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const jlen = dv.getUint32(12, true);
-  return JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + jlen)));
+  return JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + jlen))) as GlbJson;
 }
 
 const hexToRgb = (hex: string): [number, number, number, number] => {
@@ -59,7 +69,7 @@ function makeTriangleGlb(): ArrayBuffer {
   binBytes.set(new Uint8Array(positions.buffer), 0);
   binBytes.set(new Uint8Array(indices.buffer), 36);
   const jpad = (4 - (jsonBytes.length % 4)) % 4;
-  const bpad = 42 % 4 === 0 ? 0 : 4 - (42 % 4);
+  const bpad = (4 - (42 % 4)) % 4;
   const total = 12 + 8 + jsonBytes.length + jpad + 8 + 42 + bpad;
   const out = new Uint8Array(total);
   const dv = new DataView(out.buffer);
@@ -208,7 +218,7 @@ describe("GLB export details (engine readiness)", () => {
       createMeshObjectFromData("Grid", { vertices: verts, faces }),
     ];
     const json = glbJson(exportGlb(scene));
-    const idxAcc = json.accessors.find((a: any) => a.type === "SCALAR");
+    const idxAcc = json.accessors.find((a) => a.type === "SCALAR")!;
     expect(idxAcc.componentType).toBe(5125); // UNsigned int
     expect(idxAcc.count).toBe(126000);
   });

@@ -215,13 +215,38 @@ export function planGame(prompt: string, base: StudioConfig = DEFAULT_CONFIG): M
   };
 }
 
+/**
+ * Extract the first balanced `{…}` object from arbitrary text, respecting
+ * strings/escapes so prose or nested objects don't derail the match.
+ */
+export function extractFirstJsonObject(text: string): string | null {
+  const start = text.indexOf("{");
+  if (start === -1) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return text.slice(start, i + 1);
+  }
+  return null;
+}
+
 /** Extract a JSON config patch from an LLM response (fenced or bare). */
 export function parseModelConfig(text: string): { rationale?: string; config?: Partial<StudioConfig> } | null {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidates: string[] = [];
   if (fenced) candidates.push(fenced[1]);
-  const brace = text.match(/\{[\s\S]*\}/);
-  if (brace) candidates.push(brace[0]);
+  const brace = extractFirstJsonObject(text);
+  if (brace) candidates.push(brace);
   for (const c of candidates) {
     try {
       const obj = JSON.parse(c.trim()) as { rationale?: string; config?: Partial<StudioConfig> };

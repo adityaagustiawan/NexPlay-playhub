@@ -41,6 +41,17 @@ interface Theme {
   text: string;
 }
 
+/** Untrusted `gameplay` blob from the package JSON. */
+interface GameplayConfig {
+  mode?: unknown;
+  theme?: Partial<Theme>;
+  names?: { player?: unknown; good?: unknown; bad?: unknown };
+  goal?: unknown;
+  speed?: unknown;
+  spawnMs?: unknown;
+  levels?: unknown;
+}
+
 interface Entity {
   x: number;
   y: number;
@@ -73,9 +84,9 @@ export function mountGame(
   if (!ctx) throw new Error("Could not get 2D canvas context");
 
   // --- Config ---
-  const gameplay = (pkg.gameplay ?? {}) as Record<string, any>;
-  const mode: Mode = ["catch", "shooter", "runner"].includes(gameplay.mode)
-    ? gameplay.mode
+  const gameplay = (pkg.gameplay ?? {}) as GameplayConfig;
+  const mode: Mode = ["catch", "shooter", "runner"].includes(gameplay.mode as string)
+    ? (gameplay.mode as Mode)
     : "catch";
   const theme: Theme = { ...DEFAULT_THEME, ...(gameplay.theme ?? {}) };
   const names = {

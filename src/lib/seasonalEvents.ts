@@ -60,13 +60,13 @@ export function findEvent(id: string): SeasonalEvent | null {
 
 export const EVENT_STORAGE_KEY = "nexconsole:event";
 
-export type EventOverride = ThemeId | "auto";
+export type EventOverride = ThemeId | "auto" | "off" | "default";
 
 /**
  * Resolve the effective theme, honouring an explicit override.
  * Override sources, in order: `?event=<id>|off|default`, then localStorage,
- * then the date window. A query param wins and is persisted so the preview
- * survives navigation.
+ * then the date window. This function is pure; callers that want a query-param
+ * preview to survive navigation persist it with `setEventOverride`.
  */
 export function resolveTheme(
   now: Date,
